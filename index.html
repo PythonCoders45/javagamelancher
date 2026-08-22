@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minecraft Launcher - Interactive</title>
+    <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-main: #0d1b1e;
+            --bg-container: #071113;
+            --bg-sidebar: #0b171a;
+            --border-color: #1f484f;
+            --tab-bg: #102226;
+            --tab-border: #153238;
+            --tab-hover-bg: #1a4d56;
+            --tab-hover-border: #2b6d78;
+            --tab-active-bg: #1a6b78;
+            --tab-active-border: #2b8b9a;
+            --text-main: #ffffff;
+            --text-muted: #8fa8ad;
+            --btn-bg: #1a6b78;
+            --btn-border-light: #3ca2b3;
+            --btn-border-dark: #10424a;
+            --btn-text-shadow: #0d353c;
+        }
+
+        .light-mode {
+            --bg-main: #e0f2f5;
+            --bg-container: #f4fcfe;
+            --bg-sidebar: #eaf6f8;
+            --border-color: #92cbd4;
+            --tab-bg: #d1edf2;
+            --tab-border: #a8d7df;
+            --tab-hover-bg: #b5e1e8;
+            --tab-hover-border: #79bcc6;
+            --tab-active-bg: #4fb3c2;
+            --tab-active-border: #2f8e9d;
+            --text-main: #102226;
+            --text-muted: #48737a;
+            --btn-bg: #4fb3c2;
+            --btn-border-light: #8ee3f0;
+            --btn-border-dark: #277987;
+            --btn-text-shadow: #aef0fb;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'VT323', monospace;
+            letter-spacing: 1px;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            image-rendering: pixelated;
+            transition: background 0.3s ease, color 0.3s ease;
+        }
+
+        .launcher-container {
+            width: 100vw;
+            height: 100vh;
+            background: var(--bg-container);
+            display: flex;
+            overflow: hidden;
+            border: 4px solid var(--border-color);
+            transition: background 0.3s ease, border-color 0.3s ease;
+        }
+
+        /* Sidebar Styling */
+        .sidebar {
+            width: 320px;
+            background-color: var(--bg-sidebar);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 25px 15px;
+            border-right: 4px solid var(--border-color);
+            z-index: 10;
+            transition: background 0.3s ease, border-color 0.3s ease;
+        }
+
+        .game-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .game-tab {
+            padding: 12px 18px;
+            border-radius: 0px;
+            cursor: pointer;
+            font-size: 24px;
+            color: var(--text-muted);
+            background-color: var(--tab-bg);
+            border: 2px solid var(--tab-border);
+            transition: none;
+        }
+
+        .game-tab:hover {
+            background-color: var(--tab-hover-bg);
+            color: var(--text-main);
+            border-color: var(--tab-hover-border);
+        }
+
+        .game-tab.active {
+            background-color: var(--tab-active-bg);
+            color: var(--text-main);
+            border-color: var(--tab-active-border);
+            box-shadow: inset 0 -4px 0 rgba(0,0,0,0.3);
+        }
+
+        /* Account-less / Login button footer section */
+        .auth-footer {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .no-account-notice {
+            font-size: 16px;
+            color: var(--text-muted);
+            text-align: center;
+        }
+
+        .login-btn {
+            background-color: var(--tab-bg);
+            border: 2px solid var(--tab-border);
+            color: var(--text-main);
+            padding: 10px;
+            font-size: 20px;
+            cursor: pointer;
+            text-align: center;
+        }
+
+        .login-btn:hover {
+            background-color: var(--tab-hover-bg);
+        }
+
+        /* Main Content Views */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            position: relative;
+            background: linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.85)), url('https://images.unsplash.com/photo-1607604276583-eef5d076aa5f?auto=format&fit=crop&w=1920&q=80') center/cover;
+        }
+
+        .view-section {
+            display: none;
+            width: 100%;
+            height: 100%;
+            flex-direction: column;
+            justify-content: flex-end;
+        }
+
+        .view-section.active-view {
+            display: flex;
+        }
+
+        /* Standard Game Launcher Screen */
+        .content-overlay {
+            padding: 40px 50px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            background: linear-gradient(to top, var(--bg-container) 40%, transparent 100%);
+            transition: background 0.3s ease;
+        }
+
+        .version-info h1 {
+            font-size: 56px;
+            margin-bottom: 0px;
+            text-shadow: 3px 3px 0px rgba(0,0,0,0.8);
+        }
+
+        .version-info p {
+            color: var(--text-muted);
+            font-size: 22px;
+            text-shadow: 2px 2px 0px rgba(0,0,0,0.8);
+        }
+
+        .play-section {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .version-dropdown {
+            background-color: var(--tab-bg);
+            border: 3px solid var(--border-color);
+            color: var(--text-main);
+            padding: 14px 20px;
+            border-radius: 0px;
+            cursor: pointer;
+            font-size: 24px;
+            outline: none;
+        }
+
+        .play-btn {
+            background-color: var(--btn-bg);
+            color: #ffffff;
+            border: 3px solid;
+            border-color: var(--btn-border-light) var(--btn-border-dark) var(--btn-border-dark) var(--btn-border-light);
+            padding: 14px 70px;
+            font-size: 32px;
+            font-weight: bold;
+            border-radius: 0px;
+            cursor: pointer;
+            text-shadow: 2px 2px 0px var(--btn-text-shadow);
+        }
+
+        .play-btn:active {
+            transform: translate(2px, 2px);
+        }
+
+        /* Settings View Layout */
+        .settings-container {
+            padding: 50px;
+            background-color: var(--bg-container);
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+            transition: background 0.3s ease;
+        }
+
+        .settings-container h2 {
+            font-size: 48px;
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 10px;
+        }
+
+        .setting-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: var(--tab-bg);
+            padding: 20px;
+            border: 2px solid var(--tab-border);
+            max-width: 600px;
+        }
+
+        .setting-label {
+            font-size: 26px;
+        }
+
+        .theme-toggle-btn {
+            background-color: var(--tab-active-bg);
+            color: #ffffff;
+            border: 2px solid var(--tab-active-border);
+            padding: 10px 25px;
+            font-size: 22px;
+            cursor: pointer;
+        }
+
+        /* News View Layout */
+        .news-container {
+            padding: 50px;
+            background-color: var(--bg-container);
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .news-container h2 {
+            font-size: 48px;
+        }
+
+        .news-box {
+            background-color: var(--tab-bg);
+            border: 2px solid var(--tab-border);
+            padding: 20px;
+            max-width: 700px;
+        }
+
+        .news-box h3 {
+            font-size: 28px;
+            color: var(--tab-active-bg);
+            margin-bottom: 5px;
+        }
+
+        .news-box p {
+            font-size: 20px;
+            color: var(--text-muted);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="launcher-container">
+        <!-- Sidebar Navigation -->
+        <div class="sidebar">
+            <div class="game-list">
+                <div class="game-tab active" onclick="switchTab(event, 'java-view', 'MINECRAFT')">MINECRAFT: JAVA & BEDROCK</div>
+                <div class="game-tab" onclick="switchTab(event, 'dungeons-view', 'MINECRAFT DUNGEONS')">MINECRAFT DUNGEONS</div>
+                <div class="game-tab" onclick="switchTab(event, 'legends-view', 'MINECRAFT LEGENDS')">MINECRAFT LEGENDS</div>
+                <div class="game-tab" onclick="switchTab(event, 'news-view', '')" style="margin-top: 20px;">LATEST NEWS</div>
+                <div class="game-tab" onclick="switchTab(event, 'settings-view', '')">SETTINGS</div>
+            </div>
+
+            <div class="auth-footer">
+                <div class="no-account-notice">Offline / No Account</div>
+                <div class="login-btn">LOG IN</div>
+            </div>
+        </div>
+
+        <!-- Main Content Area -->
+        <div class="main-content" id="mainBg">
+            
+            <!-- 1. Minecraft Java View -->
+            <div id="java-view" class="view-section active-view">
+                <div class="content-overlay">
+                    <div class="version-info">
+                        <h1>MINECRAFT</h1>
+                        <p>JAVA EDITION • READY TO PLAY</p>
+                    </div>
+                    <div class="play-section">
+                        <select class="version-dropdown">
+                            <option>LATEST RELEASE 1.20.4</option>
+                            <option>LATEST SNAPSHOT</option>
+                        </select>
+                        <button class="play-btn">PLAY</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. Minecraft Dungeons View -->
+            <div id="dungeons-view" class="view-section">
+                <div class="content-overlay">
+                    <div class="version-info">
+                        <h1>MINECRAFT DUNGEONS</h1>
+                        <p>DUNGEONS EDITION • READY TO PLAY</p>
+                    </div>
+                    <div class="play-section">
+                        <select class="version-dropdown">
+                            <option>DEFAULT LAUNCH</option>
+                        </select>
+                        <button class="play-btn">PLAY</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. Minecraft Legends View -->
+            <div id="legends-view" class="view-section">
+                <div class="content-overlay">
+                    <div class="version-info">
+                        <h1>MINECRAFT LEGENDS</h1>
+                        <p>STRATEGY GAME • READY TO PLAY</p>
+                    </div>
+                    <div class="play-section">
+                        <select class="version-dropdown">
+                            <option>VERSION 1.0</option>
+                        </select>
+                        <button class="play-btn">PLAY</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4. News View -->
+            <div id="news-view" class="view-section">
+                <div class="news-container">
+                    <h2>LATEST NEWS</h2>
+                    <div class="news-box">
+                        <h3>Dark Blue-Green Theme Update Released!</h3>
+                        <p>Enjoy your newly styled teal and deep cyan blocky launcher interface with smooth light/dark mode configuration toggles.</p>
+                    </div>
+                    <div class="news-box">
+                        <h3>No Account Mode Active</h3>
+                        <p>You are running the launcher completely standalone without tracking user profile requirements.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 5. Settings View (Dark/Light Switch) -->
+            <div id="settings-view" class="view-section">
+                <div class="settings-container">
+                    <h2>SETTINGS</h2>
+                    <div class="setting-item">
+                        <span class="setting-label">Launcher Theme Mode</span>
+                        <button class="theme-toggle-btn" id="themeToggleBtn" onclick="toggleTheme()">SWITCH TO LIGHT</button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        function switchTab(event, viewId, gameName) {
+            // Update active tab styles in sidebar
+            const tabs = document.querySelectorAll('.game-tab');
+            tabs.forEach(tab => tab.classList.remove('active'));
+            event.currentTarget.classList.add('active');
+
+            // Switch visible view content sections
+            const views = document.querySelectorAll('.view-section');
+            views.forEach(view => view.classList.remove('active-view'));
+            document.getElementById(viewId).classList.add('active-view');
+
+            // Handle background image behavior for game tabs vs non-game tabs
+            const mainBg = document.getElementById('mainBg');
+            if (viewId === 'settings-view' || viewId === 'news-view') {
+                mainBg.style.background = 'var(--bg-container)';
+            } else {
+                mainBg.style.background = "linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.85)), url('https://images.unsplash.com/photo-1607604276583-eef5d076aa5f?auto=format&fit=crop&w=1920&q=80') center/cover";
+            }
+        }
+
+        function toggleTheme() {
+            const body = document.body;
+            const btn = document.getElementById('themeToggleBtn');
+            
+            body.classList.toggle('light-mode');
+            
+            if (body.classList.contains('light-mode')) {
+                btn.textContent = "SWITCH TO DARK";
+            } else {
+                btn.textContent = "SWITCH TO LIGHT";
+            }
+        }
+    </script>
+</body>
+</html>
